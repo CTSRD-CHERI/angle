@@ -9,7 +9,8 @@
 
 #include "common/aligned_memory.h"
 
-#include <memory>
+#include <cstddef>
+#include <cstdint>
 
 #include "gtest/gtest.h"
 
@@ -21,34 +22,20 @@ namespace angle
 // Test that dynamic allocation works as expected.
 TEST(AlignedMemoryTest, DynamicAllocation)
 {
+    constexpr size_t kAlignments[] = {8, 16, 256, 4096};
+    for (size_t alignment : kAlignments)
+    {
 #if defined(__CHERI_PURE_CAPABILITY__)
-    void *p = AlignedAlloc(8,
-      std::max(static_cast<size_t>(8), alignof(max_align_t)));
-#else
-    void *p = AlignedAlloc(8, 8);
+        if (alignment < alignof(std::max_align_t))
+        {
+            continue;
+        }
 #endif
-    EXPECT_TRUE(p);
-#if defined(__CHERI_PURE_CAPABILITY__)
-    EXPECT_ALIGNED(p, std::max(static_cast<size_t>(8), alignof(max_align_t)));
-#else
-    EXPECT_ALIGNED(p, 8);
-#endif
-    AlignedFree(p);
-
-    p = AlignedAlloc(8, 16);
-    EXPECT_TRUE(p);
-    EXPECT_ALIGNED(p, 16);
-    AlignedFree(p);
-
-    p = AlignedAlloc(8, 256);
-    EXPECT_TRUE(p);
-    EXPECT_ALIGNED(p, 256);
-    AlignedFree(p);
-
-    p = AlignedAlloc(8, 4096);
-    EXPECT_TRUE(p);
-    EXPECT_ALIGNED(p, 4096);
-    AlignedFree(p);
+        void *p = AlignedAlloc(8, alignment);
+        ASSERT_NE(nullptr, p) << "alignment = " << alignment;
+        EXPECT_ALIGNED(p, alignment) << "alignment = " << alignment;
+        AlignedFree(p);
+    }
 }
 
 }  // namespace angle
