@@ -1028,7 +1028,7 @@ deps = {
   },
 
   'third_party/rapidjson/src': {
-    'url': Var('chromium_git') + '/external/github.com/Tencent/rapidjson@781a4e667d84aeedbeb8184b7b62425ea66ec59f',
+    'url': Var('chromium_cheri_git') + '/rapidjson@e4f34c5c7121eaf4b7913376a4931675a606d9b4',
   },
 
   'third_party/re2/src': {
